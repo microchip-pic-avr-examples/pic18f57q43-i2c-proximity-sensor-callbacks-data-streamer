@@ -31,18 +31,11 @@
  *        Example:           4. I2C Proximity Sensor 
  *        Implementation:    Interrupts with callbacks 
  *        Visualization:     Data Streamer   
- *        MCU Device family: PIC18F/18F
+ *        MCU Device family: PIC18
 */
 /* ------------------------------------------------------------------
 
 #include "mcc_generated_files/system/system.h"
-
-// TODO: Replace TimerX with name of const struct TIMER_INTERFACE, from MCC Generated Files > timer > {timer_header}X 
-static const struct TIMER_INTERFACE *Timer = &TimerX;    // TODO: Replace TimerX with the timer instance number
-
-uint8_t VCNL4200_Initialize(void);
-uint8_t VCNL4200_ProximityRead(uint16_t* proximityValue);
-void Timer_Callback_100ms(void);
 
 // Note:  VCNL4200 - High Sensitivity Long Distance Proximity and Ambient Light Sensor With I2C Interface
 //        Reference to the VCNL4200 data sheet:  https://www.vishay.com/docs/84430/vcnl4200.pdf
@@ -50,9 +43,16 @@ void Timer_Callback_100ms(void);
 #define PROXIMITY_I2C_ADDRESS  ((uint8_t)0x51)
 #define PROXIMITY_REGISTER     ((uint8_t)0x08)
 
-uint16_t proximityValue;           // VCNL4200 sensor result
-uint8_t errorState = I2C_ERROR_NONE;
-volatile bool timerTick = 0;       // volatile because this variable is used inside & outside the ISR.
+uint8_t VCNL4200_Initialize(void);
+uint8_t VCNL4200_ProximityRead(uint16_t* proximityValue);
+void Timer_Callback_100ms(void);
+
+// TODO: Replace TimerX with name of const struct TIMER_INTERFACE, from MCC Generated Files > timer > {timer_header}X 
+static const struct TIMER_INTERFACE *Timer = &TimerX;    // TODO: Replace TimerX with the timer instance number
+static volatile bool SEND_FRAME = false; // volatile because this variable is used inside & outside the ISR.
+static uint16_t proximityValue; // VCNL4200 sensor result
+static volatile uint8_t frameCount; 
+static i2c_host_error_t errorState = I2C_ERROR_NONE;
 
 uint8_t VCNL4200_ProximityRead(uint16_t* proximityValue)
 {
@@ -93,13 +93,12 @@ uint8_t VCNL4200_Initialize(void)
 
 void Timer_Callback_100ms(void)
 {
-    timerTick = 1; 
+    SEND_FRAME = true;
 }
 
 int main(void)
 {
     __delay_ms(500);  // Prevent program running when programming
-    
     SYSTEM_Initialize();   
     INTERRUPT_GlobalInterruptEnable();
 
@@ -107,11 +106,10 @@ int main(void)
     DataStreamer.proximity = 0;   
     DataStreamer.frameCount = 0;                      
     Timer->TimeoutCallbackRegister(Timer_Callback_100ms);
-    INTERRUPT_GlobalInterruptEnable();
 
     while(1)
     {
-        if(timerTick == 1)
+        if(SEND_FRAME == true)
         {
             errorState = VCNL4200_ProximityRead(&proximityValue);
             DataStreamer.proximity = proximityValue;
@@ -119,7 +117,7 @@ int main(void)
             WriteFrame();
             IO_LED_Toggle();
             IO_Debug_Toggle();
-            timerTick = 0;
+            SEND_FRAME = false;
         }
     }    
 }

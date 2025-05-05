@@ -96,9 +96,9 @@ void __interrupt() INTERRUPT_InterruptManager (void)
     {
         I2C1_TX_ISR();
     }
-    else if(PIE3bits.TMR0IE == 1 && PIR3bits.TMR0IF == 1)
+    else if(PIE3bits.TMR2IE == 1 && PIR3bits.TMR2IF == 1)
     {
-        TMR0_ISR();
+        TMR2_ISR();
     }
     else if(PIE4bits.U1TXIE == 1 && PIR4bits.U1TXIF == 1)
     {

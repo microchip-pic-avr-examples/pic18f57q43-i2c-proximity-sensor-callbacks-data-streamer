@@ -39,7 +39,7 @@ void SYSTEM_Initialize(void)
 {
     CLOCK_Initialize();
     PIN_MANAGER_Initialize();
-    TMR0_Initialize();
+    TMR2_Initialize();
     DataStreamer_Initialize();
     I2C_Host_Initialize();
     UART1_Initialize();
