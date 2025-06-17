@@ -37,6 +37,7 @@
 
 #include "mcc_generated_files/system/system.h"
 
+
 // Note:  VCNL4200 - High Sensitivity Long Distance Proximity and Ambient Light Sensor With I2C Interface
 //        Reference to the VCNL4200 data sheet:  https://www.vishay.com/docs/84430/vcnl4200.pdf
 //        The VCNL4200 command codes are located in Table 1 (page 9) of the VCNL4200 data sheet
@@ -47,8 +48,10 @@ uint8_t VCNL4200_Initialize(void);
 uint8_t VCNL4200_ProximityRead(uint16_t* proximityValue);
 void Timer_Callback_100ms(void);
 
-// TODO: Replace TimerX with name of const struct TIMER_INTERFACE, from MCC Generated Files > timer > {timer_header}X 
-static const struct TIMER_INTERFACE *Timer = &TimerX;    // TODO: Replace TimerX with the timer instance number
+// TODO: Replace TimerX with number of Timer chosen as dependency. 
+//       Matches name of const struct TIMER_INTERFACE, from MCC Generated Files > timer > tmrx.c  
+static const struct TIMER_INTERFACE *Timer = &TimerX; 
+
 static volatile bool SEND_FRAME = false; // volatile because this variable is used inside & outside the ISR.
 static uint16_t proximityValue; // VCNL4200 sensor result
 static volatile uint8_t frameCount; 
